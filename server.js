@@ -7,9 +7,20 @@ const apiRoutes = require('./src/routes/api');
 
 const app = express();
 const PORT = process.env.PORT || 7080;
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+    origin: (requestOrigin, callback) => {
+        if (allowedOrigins.length === 0 || !requestOrigin || allowedOrigins.includes(requestOrigin)) {
+            return callback(null, true);
+        }
+        return callback(new Error('Origin not allowed by CORS'));
+    },
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -27,7 +38,7 @@ app.get('*', (req, res) => {
 // Error handling middleware
 app.use((err, req, res, next) => {
     console.error('Server Error:', err.message);
-    res.status(500).json({ success: false, error: err.message || 'Internal Server Error' });
+    res.status(500).json({ success: false, error: 'Internal Server Error' });
 });
 
 // Start Server
