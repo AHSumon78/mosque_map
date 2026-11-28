@@ -41,6 +41,15 @@ app.use((err, req, res, next) => {
     res.status(500).json({ success: false, error: 'Internal Server Error' });
 });
 
+// Process Crash Protection (Prevents Node from dying on unhandled async errors)
+process.on('uncaughtException', (err) => {
+    console.error('💥 Uncaught Exception caught:', err.message, err.stack);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    console.error('⚠️ Unhandled Promise Rejection at:', promise, 'reason:', reason);
+});
+
 // Start Server
 app.listen(PORT, () => {
     console.log('====================================================');
